@@ -353,7 +353,7 @@ class _EstimacionView extends StatelessWidget {
                     SizedBox(width: 8),
                     Expanded(
                       child: SelectableText(
-                        'https://rumbo-mobile-learning.moodlecloud.com',
+                        'https://rumbo-fisi.moodlecloud.com',
                         style: TextStyle(
                           color: AppColors.brand,
                           fontWeight: FontWeight.w700,

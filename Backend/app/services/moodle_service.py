@@ -21,7 +21,7 @@ from app.services.ml_service import (
 logger = logging.getLogger("moodle_service")
 
 # URL Oficial de MoodleCloud para Rumbo Mobile Learning
-MOODLE_BASE_URL = os.getenv("MOODLE_URL", "https://rumbo-mobile-learning.moodlecloud.com").rstrip("/")
+MOODLE_BASE_URL = os.getenv("MOODLE_URL", "https://rumbo-fisi.moodlecloud.com").rstrip("/")
 TOKEN_URL = f"{MOODLE_BASE_URL}/login/token.php"
 REST_SERVER_URL = f"{MOODLE_BASE_URL}/webservice/rest/server.php"
 
