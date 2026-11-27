@@ -4,7 +4,7 @@ import 'package:flutter/foundation.dart';
 class ApiConstants {
   ApiConstants._();
 
-  static const String _envBaseUrl = String.fromEnvironment('RUMBO_API_URL', defaultValue: '');
+  static const String _envBaseUrl = String.fromEnvironment('RUMBO_API_URL', defaultValue: 'https://mobile-learning-moodle-9u02.onrender.com');
 
   /// URL base del backend. Detecta automáticamente emulador Android (10.0.2.2) o local (127.0.0.1).
   static String get baseUrl {
