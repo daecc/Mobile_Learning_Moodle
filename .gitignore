@@ -25,6 +25,7 @@ wheels/
 *.egg
 
 # Database local (se crea automáticamente con init_db)
+*.db
 *.db-journal
 *.db-wal
 *.db-shm

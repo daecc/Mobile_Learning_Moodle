@@ -674,6 +674,11 @@ class _LoadedState extends StatelessWidget {
                   totalCursos: vm.courses.length,
                 ),
 
+                if (vm.isOffline) ...[
+                  const SizedBox(height: 12),
+                  _OfflineBanner(lastSync: vm.lastSyncFormatted),
+                ],
+
                 const SizedBox(height: 18),
 
                 // Barra de ordenamiento y última sincronización
@@ -738,6 +743,66 @@ class _LoadedState extends StatelessWidget {
                         onRefreshLottie();
                       },
                     ),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _OfflineBanner extends StatelessWidget {
+  final String lastSync;
+
+  const _OfflineBanner({required this.lastSync});
+
+  @override
+  Widget build(BuildContext context) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+      decoration: BoxDecoration(
+        color: isDark
+            ? const Color(0xFF422006).withValues(alpha: 0.7)
+            : const Color(0xFFFEF3C7),
+        borderRadius: BorderRadius.circular(14),
+        border: Border.all(
+          color: isDark ? const Color(0xFFD97706) : const Color(0xFFF59E0B),
+        ),
+      ),
+      child: Row(
+        children: [
+          Icon(
+            Icons.cloud_off_rounded,
+            size: 18,
+            color: isDark ? const Color(0xFFFBBF24) : const Color(0xFFB45309),
+          ),
+          const SizedBox(width: 10),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  'Modo sin conexión (SQLite local)',
+                  style: TextStyle(
+                    fontSize: 12.5,
+                    fontWeight: FontWeight.w700,
+                    color: isDark
+                        ? const Color(0xFFFDE68A)
+                        : const Color(0xFF92400E),
+                  ),
+                ),
+                Text(
+                  'Mostrando última copia guardada · $lastSync',
+                  style: TextStyle(
+                    fontSize: 11,
+                    color: isDark
+                        ? const Color(0xFFFCD34D)
+                        : const Color(0xFFB45309),
                   ),
                 ),
               ],

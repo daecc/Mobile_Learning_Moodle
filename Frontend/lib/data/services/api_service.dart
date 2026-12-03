@@ -7,6 +7,15 @@ import '../models/course_model.dart';
 import '../models/risk_detail_model.dart';
 import '../models/student_model.dart';
 import '../models/chat_message_model.dart';
+import 'local_cache_service.dart';
+
+class _ApiAuthException implements Exception {
+  final String message;
+  const _ApiAuthException(this.message);
+
+  @override
+  String toString() => 'Exception: $message';
+}
 
 /// Resultado consolidado de las revisiones de diagnóstico y semanas previas
 class DiagnosticReviewsResult {
@@ -19,18 +28,26 @@ class DiagnosticReviewsResult {
   });
 }
 
-/// Cliente HTTP hacia la Rumbo API con respaldo offline (dataset de demostración).
-///
-/// Los métodos [getDemoCourses] y [getDemoRiskDetail] exponen la data local que
-/// permite operar la aplicación sin backend. Cualquier fallo de red cae a esta
-/// información para mantener la experiencia de usuario.
+/// Cliente HTTP hacia la Rumbo API con caché SQLite local (`sqflite`) para
+/// operación offline real y respaldo de demostración.
 class ApiService {
   final http.Client _client;
   final String baseUrl;
+  final LocalCacheStore _cache;
 
-  ApiService({http.Client? client, String? baseUrl})
-      : _client = client ?? http.Client(),
-        baseUrl = baseUrl ?? ApiConstants.baseUrl;
+  bool _isOfflineMode = false;
+  DateTime? _lastCacheTimestamp;
+
+  bool get isOfflineMode => _isOfflineMode;
+  DateTime? get lastCacheTimestamp => _lastCacheTimestamp;
+
+  ApiService({
+    http.Client? client,
+    String? baseUrl,
+    LocalCacheStore? cacheStore,
+  })  : _client = client ?? http.Client(),
+        baseUrl = baseUrl ?? ApiConstants.baseUrl,
+        _cache = cacheStore ?? LocalCacheService();
 
   // ---------------------------------------------------------------------------
   // Autenticación
@@ -48,23 +65,39 @@ class ApiService {
 
       if (resp.statusCode == 200) {
         final body = jsonDecode(resp.body) as Map<String, dynamic>;
-        return Student.fromJson(body['estudiante'] as Map<String, dynamic>);
+        final student = Student.fromJson(body['estudiante'] as Map<String, dynamic>);
+        _isOfflineMode = false;
+        await _cache.saveSession(codigo, student);
+        return student;
       }
 
-      // Manejo explícito de errores devueltos por el backend
-      try {
-        final body = jsonDecode(resp.body);
-        if (body is Map && body.containsKey('detail')) {
-          throw Exception(body['detail']);
+      // Error de credenciales rechazadas por Moodle (no usar caché offline)
+      if (resp.statusCode == 400 || resp.statusCode == 401 || resp.statusCode == 403) {
+        try {
+          final body = jsonDecode(resp.body);
+          if (body is Map && body.containsKey('detail')) {
+            throw _ApiAuthException(body['detail'].toString());
+          }
+        } catch (e) {
+          if (e is _ApiAuthException) rethrow;
         }
-      } catch (e) {
-        if (e.toString().contains('Exception: ')) rethrow;
+        throw _ApiAuthException('Credenciales incorrectas (${resp.statusCode}).');
       }
 
-      throw Exception('Error al autenticar (${resp.statusCode}).');
+      throw Exception('Error del servidor (${resp.statusCode}).');
+    } on _ApiAuthException {
+      rethrow;
     } catch (e) {
-      // Si el código es explícitamente DEMO o no hay red y se requiere modo demo
+      // Sin conexión o servidor no disponible: intentar sesión guardada en SQLite local
+      final cachedStudent = await _cache.getSession(codigo);
+      if (cachedStudent != null) {
+        _isOfflineMode = true;
+        return cachedStudent;
+      }
+
+      // Si el código es explícitamente DEMO sin red
       if (codigo.trim().toUpperCase() == 'DEMO') {
+        _isOfflineMode = true;
         return demoStudent;
       }
       rethrow;
@@ -75,7 +108,8 @@ class ApiService {
   // Cursos
   // ---------------------------------------------------------------------------
 
-  /// Obtiene los cursos del estudiante. Si la API no responde, usa la copia local solo en modo demo.
+  /// Obtiene los cursos del estudiante. Si no hay conexión, lee la última copia
+  /// real almacenada en la base de datos SQLite local (`sqflite`).
   Future<StudentCoursesResponse> getStudentCourses(
     String studentId, {
     bool refresh = false,
@@ -86,22 +120,35 @@ class ApiService {
           .get(Uri.parse('$baseUrl${ApiConstants.coursesEndpoint}/$studentId/cursos$query'))
           .timeout(ApiConstants.timeout);
       if (resp.statusCode == 200) {
-        return StudentCoursesResponse.fromJson(
+        final parsed = StudentCoursesResponse.fromJson(
           jsonDecode(resp.body) as Map<String, dynamic>,
         );
+        _isOfflineMode = false;
+        _lastCacheTimestamp = DateTime.now();
+        await _cache.saveCoursesJson(studentId, resp.body);
+        return parsed;
       }
       throw Exception('Respuesta ${resp.statusCode}');
     } catch (e) {
-      // Solo recurrir a cursos inventados/demo si el usuario está explícitamente en modo demo o pruebas
+      // 1. Intentar caché real en SQLite local (modo offline)
+      final cached = await _cache.getCourses(studentId);
+      if (cached != null) {
+        _isOfflineMode = true;
+        _lastCacheTimestamp = cached.updatedAt;
+        return cached.data;
+      }
+
+      // 2. Respaldo demo únicamente para usuario DEMO o pruebas
       final upper = studentId.toUpperCase();
       if (upper.contains('DEMO') || studentId == 'EST-0001') {
+        _isOfflineMode = true;
         return getDemoCourses(studentId);
       }
       rethrow;
     }
   }
 
-  /// Detalle de riesgo de un curso. Si la API no responde, usa la copia local solo en modo demo.
+  /// Detalle de riesgo de un curso. Si no hay conexión, lee desde SQLite local.
   Future<RiskDetailResponse> getCourseRiskDetail(
     String studentId,
     String courseId, {
@@ -117,15 +164,27 @@ class ApiService {
           )
           .timeout(ApiConstants.timeout);
       if (resp.statusCode == 200) {
-        return RiskDetailResponse.fromJson(
+        final parsed = RiskDetailResponse.fromJson(
           jsonDecode(resp.body) as Map<String, dynamic>,
         );
+        _isOfflineMode = false;
+        await _cache.saveRiskDetailJson(studentId, courseId, resp.body);
+        return parsed;
       }
       throw Exception('Respuesta ${resp.statusCode}');
     } catch (e) {
-      // Solo recurrir a cursos inventados/demo si el usuario está explícitamente en modo demo o pruebas
+      // 1. Intentar caché real en SQLite local (modo offline)
+      final cached = await _cache.getRiskDetail(studentId, courseId);
+      if (cached != null) {
+        _isOfflineMode = true;
+        _lastCacheTimestamp = cached.updatedAt;
+        return cached.data;
+      }
+
+      // 2. Respaldo demo únicamente para usuario DEMO o pruebas
       final upper = studentId.toUpperCase();
       if (upper.contains('DEMO') || studentId == 'EST-0001') {
+        _isOfflineMode = true;
         return getDemoRiskDetail(studentId, courseId);
       }
       rethrow;
@@ -166,7 +225,7 @@ class ApiService {
       // Fallback local en caso de desconexión
       return TutorChatResponseModel(
         respuesta:
-            'Hola, estoy operando en modo local asistido. Para mejorar tu desempeño, te recomiendo ingresar con frecuencia a Moodle y priorizar las tareas pendientes para mantener tu riesgo en zona segura.',
+            'Hola, estoy operando en modo local asistido (sin conexión). Para mejorar tu desempeño, revisa tus cursos guardados en el dispositivo y prioriza las tareas pendientes para mantener tu riesgo en zona segura.',
         sugerencias: [
           '¿Cómo organizo mis horarios?',
           'Tips para estudiar mejor',
@@ -180,7 +239,6 @@ class ApiService {
   // Revisiones de Diagnóstico Metacognitivo ("Estratega del Aprendizaje")
   // ---------------------------------------------------------------------------
 
-
   Future<DiagnosticReviewsResult> getDiagnosticReviews(String studentId) async {
     try {
       final resp = await _client
@@ -190,6 +248,7 @@ class ApiService {
           .timeout(ApiConstants.timeout);
 
       if (resp.statusCode == 200) {
+        await _cache.saveDiagnosticReviewsJson(studentId, resp.body);
         final body = jsonDecode(resp.body) as Map<String, dynamic>;
         final list = body['cursos_revisados'] as List<dynamic>?;
         final semanas = (body['semanas_previas_completadas'] as num?)?.toInt() ?? 0;
@@ -198,8 +257,17 @@ class ApiService {
           semanasPreviasCompletadas: semanas,
         );
       }
-      return const DiagnosticReviewsResult();
+      throw Exception('Respuesta ${resp.statusCode}');
     } catch (_) {
+      final cached = await _cache.getDiagnosticReviewsJson(studentId);
+      if (cached != null) {
+        final list = cached['cursos_revisados'] as List<dynamic>?;
+        final semanas = (cached['semanas_previas_completadas'] as num?)?.toInt() ?? 0;
+        return DiagnosticReviewsResult(
+          cursosRevisados: list?.map((e) => e.toString()).toList() ?? [],
+          semanasPreviasCompletadas: semanas,
+        );
+      }
       return const DiagnosticReviewsResult();
     }
   }
@@ -216,6 +284,7 @@ class ApiService {
           .timeout(ApiConstants.timeout);
 
       if (resp.statusCode == 200) {
+        await _cache.saveDiagnosticReviewsJson(studentId, resp.body);
         final body = jsonDecode(resp.body) as Map<String, dynamic>;
         final list = body['cursos_revisados'] as List<dynamic>?;
         final semanas = (body['semanas_previas_completadas'] as num?)?.toInt() ?? 0;
@@ -224,9 +293,30 @@ class ApiService {
           semanasPreviasCompletadas: semanas,
         );
       }
-      return const DiagnosticReviewsResult();
+      throw Exception('Respuesta ${resp.statusCode}');
     } catch (_) {
-      return const DiagnosticReviewsResult();
+      // Guardar revisión localmente en caché si no hay internet
+      final existing = await _cache.getDiagnosticReviewsJson(studentId) ??
+          <String, dynamic>{
+            'cursos_revisados': <String>[],
+            'semanas_previas_completadas': 0,
+          };
+      final list = (existing['cursos_revisados'] as List<dynamic>?)
+              ?.map((e) => e.toString())
+              .toSet() ??
+          <String>{};
+      list.add(courseId);
+      final updated = {
+        'cursos_revisados': list.toList(),
+        'semanas_previas_completadas':
+            (existing['semanas_previas_completadas'] as num?)?.toInt() ?? 0,
+      };
+      await _cache.saveDiagnosticReviewsJson(studentId, jsonEncode(updated));
+      return DiagnosticReviewsResult(
+        cursosRevisados: list.toList(),
+        semanasPreviasCompletadas:
+            (existing['semanas_previas_completadas'] as num?)?.toInt() ?? 0,
+      );
     }
   }
 

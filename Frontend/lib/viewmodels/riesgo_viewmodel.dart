@@ -15,10 +15,12 @@ class RiesgoViewModel extends ChangeNotifier {
   RiesgoStatus _status = RiesgoStatus.idle;
   String? _error;
   String? _courseId;
+  bool _isOffline = false;
 
   RiskDetailResponse? get detail => _detail;
   RiesgoStatus get status => _status;
   bool get isLoading => _status == RiesgoStatus.loading;
+  bool get isOffline => _isOffline;
   String? get error => _error;
   String? get courseId => _courseId;
 
@@ -27,6 +29,7 @@ class RiesgoViewModel extends ChangeNotifier {
     _courseId = null;
     _status = RiesgoStatus.idle;
     _error = null;
+    _isOffline = false;
     notifyListeners();
   }
 
@@ -50,8 +53,10 @@ class RiesgoViewModel extends ChangeNotifier {
         courseId,
         refresh: refresh,
       );
+      _isOffline = apiService.isOfflineMode;
       _status = RiesgoStatus.loaded;
     } catch (e) {
+      _isOffline = apiService.isOfflineMode;
       _error = 'No pudimos calcular el riesgo de este curso.';
       _status = RiesgoStatus.error;
     }

@@ -18,6 +18,7 @@ class CoursesViewModel extends ChangeNotifier {
   CoursesStatus _status = CoursesStatus.loading;
   String? _error;
   bool _sortByPriority = true;
+  bool _isOffline = false;
   DateTime? _lastSync;
 
   String get studentName => _studentName;
@@ -26,6 +27,7 @@ class CoursesViewModel extends ChangeNotifier {
   CoursesStatus get status => _status;
   String? get error => _error;
   bool get sortByPriority => _sortByPriority;
+  bool get isOffline => _isOffline;
   bool get isLoading => _status == CoursesStatus.loading;
 
   String get iniciales {
@@ -64,6 +66,12 @@ class CoursesViewModel extends ChangeNotifier {
 
   String get lastSyncFormatted {
     final sync = _lastSync;
+    if (_isOffline) {
+      if (sync == null) return 'Sin conexión · caché local';
+      final hh = sync.hour.toString().padLeft(2, '0');
+      final mm = sync.minute.toString().padLeft(2, '0');
+      return 'Sin conexión · caché $hh:$mm';
+    }
     if (sync == null) return 'Sin sincronizar';
     final hh = sync.hour.toString().padLeft(2, '0');
     final mm = sync.minute.toString().padLeft(2, '0');
@@ -77,6 +85,7 @@ class CoursesViewModel extends ChangeNotifier {
     _summary = const RiskDistributionSummary();
     _status = CoursesStatus.loading;
     _error = null;
+    _isOffline = false;
     _lastSync = null;
     notifyListeners();
   }
@@ -102,9 +111,13 @@ class CoursesViewModel extends ChangeNotifier {
       _studentName = response.nombreEstudiante;
       _summary = response.resumenRiesgo;
       _courses = response.cursos;
-      _lastSync = DateTime.now();
+      _isOffline = apiService.isOfflineMode;
+      _lastSync = _isOffline
+          ? (apiService.lastCacheTimestamp ?? _lastSync)
+          : DateTime.now();
       _status = _courses.isEmpty ? CoursesStatus.empty : CoursesStatus.loaded;
     } catch (e) {
+      _isOffline = apiService.isOfflineMode;
       _error = 'No pudimos cargar tus cursos';
       _status = CoursesStatus.error;
     }
