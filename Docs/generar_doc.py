@@ -186,7 +186,7 @@ add_para(
 add_table(
     ['Componente', 'Tecnología / Versión', 'Función en el Proyecto'],
     [
-        ['Framework Frontend', 'Flutter (Dart SDK ^3.9.2)', 'UI declarativa MVVM, gestión de estado y cliente REST/Offline'],
+        ['Framework Frontend', 'Flutter 3.47.6 (Dart SDK 3.13.5)', 'UI declarativa MVVM, gestión de estado y cliente REST/Offline'],
         ['Entorno de Ejecución Java', 'Java Development Kit (JDK) 21 LTS', 'Motor requerido para Gradle y herramientas de construcción Android'],
         ['Automatización de Compilación', 'Gradle 8.14', 'Gestión de dependencias, empaquetado y generación de APK/AAB'],
         ['Plugin de Android', 'Android Gradle Plugin (AGP) 8.11.1', 'Integra Gradle con el toolchain del sistema operativo Android'],

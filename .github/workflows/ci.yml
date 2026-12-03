@@ -40,9 +40,10 @@ jobs:
       - name: Checkout repositorio
         uses: actions/checkout@v4
 
-      - name: Configurar Flutter SDK (stable)
+      - name: Configurar Flutter SDK (3.47.6)
         uses: subosito/flutter-action@v2
         with:
+          flutter-version: '3.47.6'
           channel: 'stable'
           cache: true
 
@@ -72,9 +73,10 @@ jobs:
           distribution: 'temurin'
           java-version: '21'
 
-      - name: Configurar Flutter SDK (stable)
+      - name: Configurar Flutter SDK (3.47.6)
         uses: subosito/flutter-action@v2
         with:
+          flutter-version: '3.47.6'
           channel: 'stable'
           cache: true
 
