@@ -567,8 +567,9 @@ class MoodleService:
                     for ts in ts_list:
                         try:
                             cur.execute("""
-                                INSERT OR IGNORE INTO historial_accesos (id_estudiante, id_curso, timestamp)
-                                VALUES (?, ?, ?);
+                                INSERT INTO historial_accesos (id_estudiante, id_curso, timestamp)
+                                VALUES (?, ?, ?)
+                                ON CONFLICT(id_estudiante, id_curso, timestamp) DO NOTHING;
                             """, (id_estudiante, internal_id, ts))
                         except Exception:
                             pass
@@ -600,17 +601,19 @@ class MoodleService:
                 # 6. Insertar Métricas (sin inventar números falsos para el promedio ni asistencia)
                 prom_guardar = promedio if tiene_calificaciones else None
                 asist_f_guardar = asist_formal_found if is_live else asist_formal
+                fecha_corte_hoy = datetime.now().strftime("%Y-%m-%d")
                 cur.execute("""
                 INSERT INTO metricas (
                     id_curso, id_estudiante, dias_inactividad, tareas_totales,
                     tareas_pendientes, promedio_quizzes, accesos_esta_semana,
                     promedio_historico, tendencia_calificaciones, margen_entrega_horas,
                     asistencia_formal, asistencia_virtual, fecha_corte
-                ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, DATE('now'));
+                ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?);
                 """, (
                     internal_id, id_estudiante, dias_inact, total_tasks,
                     pending_tasks, prom_guardar, accesos_semana, prom_guardar,
-                    tendencia, margen_entrega, asist_f_guardar, asist_virtual
+                    tendencia, margen_entrega, asist_f_guardar, asist_virtual,
+                    fecha_corte_hoy
                 ))
 
                 # 7. Ejecutar ML Predictor (Regresión Logística con 7 variables)

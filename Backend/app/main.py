@@ -1,5 +1,6 @@
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
+from app.database import DB_ENGINE
 from app.routes import auth, cursos, predict, tutor
 
 app = FastAPI(
@@ -30,9 +31,10 @@ def root():
         "version": "1.0.0",
         "estado": "operativo",
         "documentacion": "/docs",
+        "base_de_datos": DB_ENGINE,
         "arquitectura": "FastAPI + Scikit-learn + Moodle Logs"
     }
 
 @app.get("/health", tags=["Estado"])
 def health_check():
-    return {"status": "ok"}
+    return {"status": "ok", "database": DB_ENGINE}

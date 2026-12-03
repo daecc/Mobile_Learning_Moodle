@@ -510,8 +510,9 @@ def record_diagnostic_review(id_estudiante: str, id_curso: str):
     try:
         cur = conn.cursor()
         cur.execute("""
-            INSERT OR IGNORE INTO revisiones_diagnostico (id_estudiante, id_curso, semana_lunes)
-            VALUES (?, ?, ?);
+            INSERT INTO revisiones_diagnostico (id_estudiante, id_curso, semana_lunes)
+            VALUES (?, ?, ?)
+            ON CONFLICT(id_estudiante, id_curso, semana_lunes) DO NOTHING;
         """, (id_estudiante, id_curso, semana_lunes))
         conn.commit()
 
