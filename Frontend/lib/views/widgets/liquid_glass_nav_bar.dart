@@ -92,6 +92,12 @@ class LiquidGlassNavBar extends StatelessWidget {
                     isSelected: currentIndex == 3,
                     onTap: () => onTap(3),
                   ),
+                  _NavItem(
+                    icon: Icons.assignment_outlined,
+                    label: 'Exámenes',
+                    isSelected: currentIndex == 4,
+                    onTap: () => onTap(4),
+                  ),
                 ],
               ),
             ),

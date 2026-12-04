@@ -237,6 +237,68 @@ def init_db():
         );
         """)
 
+        # 7. Tablas del Módulo de Exámenes
+        cursor.execute(f"""
+        CREATE TABLE IF NOT EXISTS examenes (
+            id {pk_auto},
+            id_curso TEXT NOT NULL,
+            titulo TEXT NOT NULL,
+            descripcion TEXT DEFAULT '',
+            tiempo_limite_min INTEGER DEFAULT 30,
+            publicado INTEGER DEFAULT 1,
+            creado_por TEXT DEFAULT 'Docente',
+            created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+        );
+        """)
+
+        cursor.execute(f"""
+        CREATE TABLE IF NOT EXISTS examen_preguntas (
+            id {pk_auto},
+            id_examen INTEGER NOT NULL,
+            orden INTEGER DEFAULT 1,
+            enunciado TEXT NOT NULL,
+            tipo TEXT NOT NULL,
+            puntaje REAL DEFAULT 1.0,
+            opciones_json TEXT DEFAULT '[]',
+            respuesta_correcta TEXT DEFAULT '',
+            FOREIGN KEY (id_examen) REFERENCES examenes(id) ON DELETE CASCADE
+        );
+        """)
+
+        cursor.execute(f"""
+        CREATE TABLE IF NOT EXISTS examen_intentos (
+            id {pk_auto},
+            id_examen INTEGER NOT NULL,
+            id_estudiante TEXT NOT NULL,
+            id_curso TEXT NOT NULL,
+            estado TEXT NOT NULL,
+            nota_obtenida REAL DEFAULT 0.0,
+            nota_maxima REAL DEFAULT 0.0,
+            aciertos INTEGER DEFAULT 0,
+            errores INTEGER DEFAULT 0,
+            pendientes INTEGER DEFAULT 0,
+            tiempo_empleado_seg INTEGER DEFAULT 0,
+            fecha_envio TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+            FOREIGN KEY (id_examen) REFERENCES examenes(id) ON DELETE CASCADE
+        );
+        """)
+
+        cursor.execute(f"""
+        CREATE TABLE IF NOT EXISTS examen_respuestas (
+            id {pk_auto},
+            id_intento INTEGER NOT NULL,
+            id_pregunta INTEGER NOT NULL,
+            respuesta_estudiante TEXT DEFAULT '',
+            archivo_nombre TEXT DEFAULT '',
+            archivo_ruta TEXT DEFAULT '',
+            es_correcta INTEGER,
+            puntaje_obtenido REAL DEFAULT 0.0,
+            comentario_docente TEXT DEFAULT '',
+            FOREIGN KEY (id_intento) REFERENCES examen_intentos(id) ON DELETE CASCADE,
+            FOREIGN KEY (id_pregunta) REFERENCES examen_preguntas(id) ON DELETE CASCADE
+        );
+        """)
+
         conn.commit()
         logger.info(f"Base de datos inicializada correctamente usando motor: {DB_ENGINE}")
     finally:

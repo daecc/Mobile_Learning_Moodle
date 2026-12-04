@@ -9,6 +9,7 @@ import 'viewmodels/metacognitive_viewmodel.dart';
 import 'viewmodels/riesgo_viewmodel.dart';
 import 'viewmodels/theme_viewmodel.dart';
 import 'viewmodels/tutor_viewmodel.dart';
+import 'viewmodels/exams_viewmodel.dart';
 import 'views/screens/login_screen.dart';
 import 'views/screens/main_navigation_screen.dart';
 
@@ -42,6 +43,9 @@ class RumboBootstrap extends StatelessWidget {
         ),
         ChangeNotifierProvider<MetacognitiveViewModel>(
           create: (_) => MetacognitiveViewModel(apiService: apiService),
+        ),
+        ChangeNotifierProvider<ExamsViewModel>(
+          create: (_) => ExamsViewModel(),
         ),
       ],
       child: RumboApp(authVm: authVm),

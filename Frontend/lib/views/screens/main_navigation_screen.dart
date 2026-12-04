@@ -4,6 +4,7 @@ import '../../core/theme/app_theme.dart';
 import '../../data/services/sync_coordinator.dart';
 import '../widgets/liquid_glass_nav_bar.dart';
 import 'courses_screen.dart';
+import 'exams_screen.dart';
 import 'gamification_screen.dart';
 import 'metacognitive_screen.dart';
 import 'tutor_screen.dart';
@@ -75,6 +76,7 @@ class _MainNavigationScreenState extends State<MainNavigationScreen> {
           TutorScreen(isTab: true),
           MetacognitiveScreen(isTab: true),
           GamificationScreen(isTab: true),
+          ExamsScreen(),
         ],
       ),
       bottomNavigationBar: LiquidGlassNavBar(

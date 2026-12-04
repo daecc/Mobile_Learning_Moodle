@@ -10,6 +10,7 @@ import '../../viewmodels/theme_viewmodel.dart';
 import '../../viewmodels/tutor_viewmodel.dart';
 import '../../data/models/gamification_tier.dart';
 import '../screens/login_screen.dart';
+import '../screens/exams_screen.dart';
 import 'tier_avatar.dart';
 
 /// Barra de navegación lateral (Drawer) rediseñada con estética móvil limpia y humana.
@@ -285,6 +286,7 @@ class AppDrawer extends StatelessWidget {
                       _mostrarMetodologia(navContext);
                     },
                   ),
+
 
                   _CleanDrawerTile(
                     icon: Icons.notifications_none_rounded,

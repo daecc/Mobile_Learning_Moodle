@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Panel Docente · Exámenes Rumbo</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <div>
+        <h1>Panel Docente</h1>
+        <span class="brand-sub">Gestión de Exámenes · Rumbo</span>
+      </div>
+    </div>
+    <div class="user-controls">
+      <span id="docenteNombre" class="docente-badge hidden"></span>
+      <button id="btnLogout" class="btn-secondary hidden">Cerrar sesión</button>
+    </div>
+  </header>
+
+  <!-- PANTALLA DE LOGIN MOODLE -->
+  <section id="loginSection" class="container" style="max-width:420px;margin-top:60px">
+    <div class="card">
+      <h2>Iniciar sesión · Docente</h2>
+      <p style="color:#94a3b8;font-size:0.9rem;margin-top:0">
+        Ingresa con tus credenciales de Moodle. Solo se permite acceso a cuentas con rol docente.
+      </p>
+      <div class="field">
+        <label for="loginUser">Usuario de Moodle</label>
+        <input id="loginUser" type="text" placeholder="Ej: profesor.juan" />
+      </div>
+      <div class="field">
+        <label for="loginPass">Contraseña</label>
+        <input id="loginPass" type="password" placeholder="••••••••" />
+      </div>
+      <button id="btnLogin" class="btn-primary" style="width:100%">Ingresar</button>
+    </div>
+  </section>
+
+  <div id="panelApp" class="hidden">
+  <nav class="tabs">
+    <button class="tab active" data-tab="crear">Crear Examen</button>
+    <button class="tab" data-tab="revisar">Exámenes y Revisión</button>
+  </nav>
+
+  <main class="container">
+    <!-- TAB 1: CREAR EXAMEN -->
+    <section id="tab-crear" class="tab-content active">
+      <div class="card">
+        <h2>Nuevo Examen</h2>
+        <div class="grid-2">
+          <div class="field">
+            <label for="cursoSelect">Curso (Moodle)</label>
+            <select id="cursoSelect">
+              <option value="">Cargando cursos...</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="tiempoLimite">Tiempo límite (minutos)</label>
+            <input id="tiempoLimite" type="number" min="5" value="30" />
+          </div>
+        </div>
+
+        <div class="field">
+          <label for="tituloExamen">Título del examen</label>
+          <input id="tituloExamen" type="text" placeholder="Ej: Evaluación Parcial - Unidad 2" />
+        </div>
+
+        <div class="field">
+          <label for="descExamen">Descripción / Indicaciones</label>
+          <textarea id="descExamen" rows="2" placeholder="Instrucciones para el estudiante..."></textarea>
+        </div>
+
+        <hr />
+        <div class="questions-header">
+          <h3>Preguntas</h3>
+          <div class="btn-group">
+            <button id="btnAddAlt" class="btn-secondary">+ Pregunta Alternativas</button>
+            <button id="btnAddFile" class="btn-secondary">+ Pregunta Foto / Documento</button>
+          </div>
+        </div>
+
+        <div id="preguntasContainer" class="questions-list"></div>
+
+        <div class="actions-bar">
+          <button id="btnPublicarExamen" class="btn-primary">Publicar Examen</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 2: REVISAR ENTREGAS -->
+    <section id="tab-revisar" class="tab-content">
+      <div class="card">
+        <div class="questions-header">
+          <h2>Exámenes Publicados</h2>
+          <button id="btnRefrescarExamenes" class="btn-secondary">Actualizar</button>
+        </div>
+        <div id="listaExamenesDocente" class="exam-list"></div>
+      </div>
+
+      <div id="entregasCard" class="card hidden">
+        <div class="questions-header">
+          <h2 id="entregasTitulo">Entregas</h2>
+          <button id="btnCerrarEntregas" class="btn-secondary">Cerrar</button>
+        </div>
+        <div id="listaEntregas" class="deliveries-list"></div>
+      </div>
+    </section>
+  </main>
+  </div>
+
+  <div id="toast" class="toast hidden"></div>
+  <script src="app.js"></script>
+</body>
+</html>

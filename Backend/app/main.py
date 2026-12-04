@@ -1,7 +1,7 @@
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 from app.database import DB_ENGINE
-from app.routes import auth, cursos, predict, tutor
+from app.routes import auth, cursos, predict, tutor, examenes
 
 app = FastAPI(
     title="Rumbo API · Mobile Learning Moodle",
@@ -23,6 +23,7 @@ app.include_router(auth.router)
 app.include_router(cursos.router)
 app.include_router(predict.router)
 app.include_router(tutor.router)
+app.include_router(examenes.router)
 
 @app.get("/", tags=["Estado"])
 def root():

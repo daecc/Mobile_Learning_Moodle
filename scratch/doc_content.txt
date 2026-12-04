@@ -1,0 +1,552 @@
+﻿Aplicación móvil basado del M-Learning y con Inteligencia Artificial para el aprendizaje de estudiantes universitarios de Ingeniería 
+Cesar Alberto Huaman Uriarte1, David Cisneros Culaca1, Frank Joseph Rojas Capcha1 , Renzo Lipa Palacios1
+Facultad de Ingeniería de Sistemas e Informática, Universidad Nacional Mayor de San Marcos, Lima, Perú1
+
+
+Abstract— Este estudio presenta el desarrollo de una aplicación móvil basada en mobile learning, integrada a Moodle y con un componente de inteligencia artificial que predice el riesgo académico de estudiantes universitarios de ingeniería. Sobre un modelo de m-learning de seis dimensiones, se analizaron 20 artículos sobre modelos de predicción de riesgo académico y se seleccionaron, por su frecuencia de uso, cinco algoritmos de clasificación: Random Forest, máquinas de vectores de soporte, redes neuronales, árboles de decisión y regresión logística. La aplicación se desarrolló con Scrum y Design Thinking, y su arquitectura y sus requisitos funcionales y no funcionales se definieron a partir de las necesidades de los estudiantes. Los cinco modelos se entrenaron y compararon con un conjunto de datos sintéticos de 400 estudiantes y 7.508 registros, con diez variables de interacción propias de Moodle. [Completar: modelo elegido y sus métricas principales]. Por el origen sintético de los datos, los resultados validan el flujo de predicción integrado a la aplicación y no el desempeño con estudiantes reales, que se plantea como trabajo futuro.
+Palabras clave— mobil learning, inteligencia artificial, predicción del riesgo académico, Moodle, aprendizaje automático, educación superior, estudiantes de ingeniería.
+
+
+1. Introducción
+        El aprendizaje móvil (mobile learning) se ha convertido en un componente relevante de la educación superior porque lleva el proceso formativo al dispositivo que el estudiante ya usa todos los días. El meta-análisis de Garzón et al. [1] sobre m-learning en educación superior reporta una mejora significativa en los aprendizajes y concluye que los diseños mobile-first reducen las tasas de abandono, aumentan la graduación a tiempo y mejoran la equidad de acceso. El m-learning potenciado por IA es una tendencia actual para personalizar rutas y mejorar resultados, aunque muestran desafíos de privacidad, infraestructura y formación docente [2]. Un ejemplo aplicado es el de El Fezazi et al. [3], que desarrollaron un plugin de Moodle con IA que agrupa a los estudiantes con DBSCAN y K-means según su comportamiento, contexto (características del dispositivo móvil como la memoria RAM y la pantalla) y emociones para recomendar contenido adaptado a su situación académica en el curso de Programación.
+        Uno de los usos más estudiados de la IA en este contexto es la predicción temprana del riesgo académico. Los modelos de aprendizaje automático y aprendizaje profundo, entrenados con datos demográficos, rendimiento previo y registros de plataformas LMS, identifican con alta precisión a los estudiantes en riesgo. Hidayat et al.[4] lo lograron con una red neuronal artificial aplicada a estudiantes universitarios, con una precisión superior al 90 %. Ahmed [5] obtuvo su mejor resultado con máquinas de vectores de soporte, por encima de árboles de decisión, KNN y Naive Bayes. Pratama et al. [6] compararon cinco modelos con datos de Moodle, Google Classroom y Canvas, y la red LSTM fue la de mejor desempeño al capturar la secuencia temporal del comportamiento estudiantil.
+        Para definir el componente de predicción, se contabilizó la frecuencia con la que aparecen los algoritmos en los veinte artículos analizados (Tabla I) y se eligieron los cinco de clasificación más utilizados: Random Forest (8 artículos), máquinas de vectores de soporte (SVM, 7), redes neuronales (ANN, DNN y MLP, 6), árboles de decisión (6) y regresión logística o lineal (5). Estos cinco modelos reúnen familias distintas: métodos de conjunto, clasificadores de margen máximo, aprendizaje profundo y modelos lineales. Los algoritmos de boosting (XGBoost, CatBoost, LightGBM y Gradient Boosting), presentes en 3 artículos, se descartaron por su alta demanda, y también quedaron fuera Naïve Bayes, KNN, LSTM, el aprendizaje por refuerzo y los algoritmos genéticos, que aparecen en uno o dos artículos. Las técnicas de agrupamiento (DBSCAN y K-means, 2 artículos) se asignaron al sistema de recomendación, y la IA generativa y el procesamiento de lenguaje natural (LLM, GPT-4 y NLP, 2 artículos) al tutor virtual.
+TABLA I
+Algoritmos identificados en los 20 estudios revisados
+
+
+Algoritmo de clasificación 
+	Frec. 
+	Artículos donde aparece 
+	Decisión del equipo
+	Random Forest (RF)
+	8
+	[6]–[13]
+	Seleccionado
+	Support Vector Machine (SVM)
+	7
+	[5], [6], [8], [9], [11]–[13]
+	Seleccionado
+	Redes Neuronales (ANN/DNN/MLP)
+	6
+	[2], [4], [6], [11]–[13]
+	Seleccionado
+	Árboles de Decisión (DT)
+	6
+	[5], [8], [11]–[14]
+	Seleccionado
+	Regresión Logística / Lineal (LR) 
+
+
+	5
+	[7]–[9], [12], [14]
+	Seleccionado
+	Algoritmos de Boosting (XGBoost, CatBoost, LightGBM, Gradient Boosting)
+	3
+	[6], [7], [13]
+	Descartado (alta demanda)
+	Naïve Bayes
+	2
+	[5], [14]
+	Descartado
+	IA Generativa / PLN (LLM, GPT-4, NLP)
+	2
+	[2], [15]
+	Asignado al tutor virtual
+	Clustering (DBSCAN, K-Means)
+	1
+	[3]
+	Asignado al sistema de recomendación
+	K-Nearest Neighbors (KNN) 
+
+
+	1
+	[5]
+	Descartado
+	LSTM
+	1
+	[6]
+	Descartado
+	Aprendizaje por Refuerzo (Q-Learning, BKT, DKT)
+	1
+	[16]
+	Descartado
+	Algoritmos Genéticos (GA)
+	1
+	[17]
+	Descartado
+	
+
+Se evidencia que dentro de todas las investigaciones comprendidas entre los años 2022 hasta el 2026, la mayoría proviene de la clasificación predictiva de rendimiento y riesgo académico mediante el análisis de interacción en plataformas LMS (Learning Management Systems). Estas investigaciones utilizaron predominantemente algoritmos supervisados de Machine Learning, destacando Random Forest (RF), Máquinas de Vectores de Soporte (SVM) y Redes Neuronales Artificiales (ANN), diseñados específicamente para procesar datos tabulares con múltiples variables (como frecuencia de accesos, tiempos de sesión y calificaciones previas), logrando una alta efectividad en tareas de minería de datos educativos y detección temprana.
+El objetivo general de esta investigación es desarrollar una aplicación móvil basada en mobile learning, integrada a Moodle y con un componente de inteligencia artificial que prediga el riesgo académico de estudiantes universitarios de ingeniería. Mientras que los objetivos específicos son: (1) Evaluar los modelos de predicción de riesgo académico en estudios realizados. (2) Seleccionar los modelos más adecuados según criterios explícitos. (3) Diseñar y desarrollar la aplicación móvil, definiendo su metodología de desarrollo, su arquitectura, sus requisitos funcionales y no funcionales. (4) Integrar el componente de predicción de riesgo en la aplicación y presentar sus resultados.
+        Justificación. En los estudios revisados, los modelos de predicción de riesgo se evalúan principalmente sobre datos de plataformas LMS, mientras que las propuestas de m-learning con IA se centran en la personalización del contenido. Es menos frecuente encontrar una aplicación móvil que integre, sobre Moodle, un componente de predicción del riesgo académico elegido con criterios explícitos a partir de la literatura, de modo que el estudiante reciba la alerta y la retroalimentación en su propio dispositivo. Para ello, este trabajo parte del Modelo M-learning, que organiza la arquitectura en seis dimensiones (tecnológica, aplicaciones, datos, procesos, negocio e inteligencia artificial) y sitúa la IA como capa transversal que vuelve adaptativo al sistema.
+2. Metodología
+   1. Enfoque, diseño y alcance de investigación
+
+
+La investigación tiene un enfoque aplicado y de desarrollo tecnológico, porque busca solucionar el problema del riesgo académico mediante una app móvil. Mientras que, el diseño es no experimental respecto a los participantes, debido a que no se asignan estudiantes a grupos de control ni si aplican intervenciones. Los modelos se entrenan y evalúan con un conjunto de datos sintéticos de interacción académica generados con un script de Python. 
+
+
+Alcance del modelo. El modelo de predicción clasifica a cada estudiante, en un momento dado del semestre, como regular o en riesgo académico (variable binaria). Se aplica a estudiantes universitarios de ingeniería matriculados en cursos de ingeniería de software y programación, y utiliza diez variables de interacción propias de un entorno Moodle, medidas en cuatro cortes del semestre (semanas 3, 6, 9 y 12). Se comparan cinco algoritmos de clasificación y se elige uno para integrarlo en la aplicación móvil.
+
+
+   2. Conjunto de datos
+        Para entrenar y comparar los modelos se utilizó un conjunto de datos sintéticos de interacción académica, para evitar exponer datos personales de estudiantes. Los sistemas Moodle registran eventos dispersos que, por sí solos, no describen la trayectoria de un estudiante, por lo que el generador reproduce el tipo de indicadores que se obtienen de esos registros [7]. Un script en Python con semilla fija (SEED = 42) produce siempre la misma matriz de datos, lo que permite replicar el estudio. Con esto pudimos aplicar ciertos parámetros para la generación del conjunto de datos (TABLA II).
+TABLA II
+PARÁMETROS DE GENERACIÓN DE CONJUNTO DE DATOS
+
+
+Parámetro
+	Valor
+	Estudiantes
+	400
+	Cursos
+	8 de ingeniería de software
+	Cursos por estudiante
+	3 a 7
+	Matrículas por estudiantes
+	1877
+	Cortes temporales
+
+
+	4, cada 21 días desde el 16 de marzo del 2022
+	Registros totales
+	7508 (1877 matr;icula x 4 cortes)
+	
+
+
+
+
+
+Variables latentes. Cada estudiante tiene dos variables no observables que originan las variables observables: la habilidad h, con distribución β (5, 3), y el compromiso c = recorte(0,5·h + 0,5·β (4, 4); 0; 1), que depende en parte de la habilidad.
+Variables predictoras. Se generaron diez variables numéricas  agrupadas en tres dimensiones (TABLA III): desempeño y trayectoria, esfuerzo procedimental y hábitos en Moodle. Esta selección es coherente con estudios que usan la carga académica, las calificaciones previas, la tendencia temporal y la actividad en el LMS como predictores [4]–[7]. 
+
+
+TABLA III
+Variables predictoras y su forma de generación
+
+
+Parámetro
+	Valor
+	Estudiantes
+	400
+	Cursos
+	8 de ingeniería de software
+	Cursos por estudiante
+	3 a 7
+	Matrículas por estudiantes
+	1877
+	Cortes temporales
+
+
+	4, cada 21 días desde el 16 de marzo del 2022
+	Registros totales
+	7508 (1877 matr;icula x 4 cortes)
+	
+
+Variable objetivo. La variable binaria riesgo_academico_confirmado (0 = regular, 1 = en riesgo) se calculó aplicando la función sigmoide a una combinación ponderada de las variables estandarizadas (z), con ruido normal ε ~ N(0; 0,6) y un término constante (−2,5) que calibra la tasa base de riesgo. La probabilidad resultante se convirtió en etiqueta mediante un muestreo binomial.
+El conjunto de datos resultante nos dió un total  de 7508 registros donde casi el 70% fueron registros con la variable de sin riesgo académico y casi el 30%, de riesgo académico (TABLA IV).
+
+
+TABLA IV
+Distribución de la variable de riesgo académico en los 7508 registros.
+
+
+Clase
+	Etiqueta 
+	Registros
+	Proporción
+	Sin Riesgo
+	0
+	5,242
+	69.82%
+	En Riesgo 
+	1
+	2,266
+	30.18%
+	TOTAL
+	-
+	7,508
+	100%
+	
+
+   3. Entrenamiento y evaluación
+
+
+Los cinco modelos elegidos (Random Forest, máquinas de vectores de soporte, redes neuronales, árboles de decisión y regresión logística) se entrenar y evalúan bajo el mismo protocolo (Python con scikit-learn y pandas), los mismos datos, la misma variable objetivo (riesgo_académico) y el mismo preprocesamiento, para que la comparación sea justa.
+        El conjunto se dividió de forma aleatoria y estratificada por clase en 75 % para entrenamiento y 25 % para prueba (Tabla V). Las variables se estandarizaron con StandardScaler, ajustado solo con el conjunto de entrenamiento y aplicado después al de prueba, para evitar fuga de información.
+
+
+TABLA V
+Partición del conjunto de datos para el entrenamiento y prueba.
+
+
+Subconjunto
+	Proporción
+	Registros
+	Sin riesgo
+	En riesgo
+	Entrenamiento
+	75%
+	5,631
+	3,931
+	1,700
+	Prueba
+	25%
+	1,877
+	1,311
+	566
+	TOTAL
+	100%
+	7,508
+	5,242
+	2,266
+	
+
+        Para la evaluación, se calcularon la exactitud, la precisión, la sensibilidad, el F1 y el área bajo la curva ROC (AUC-ROC), donde TP, TN, FP y FN son los verdaderos positivos, verdaderos negativos, falsos positivos y falsos negativos. Como solo el 30,18 % de los registros corresponde a estudiantes en riesgo, la exactitud no basta: se prioriza el F1, que equilibra no dejar pasar a un estudiante en riesgo con no generar falsas alarmas.
+   4. Arquitectura del sistema
+
+
+La solución se diseñó con una arquitectura de 3 niveles que se comunican mediante servicios REST (Fig.1). En el nivel 1 (Nivel de presentación), los componentes de interfaz de usuario corresponden a una aplicación móvil desarrollada en Flutter (Dart) bajo el patrón arquitectónico MVVM (Model-View-ViewModel). Esta capa gestiona una interfaz reactiva adaptativa (con soporte de tema claro/oscuro persistido mediante SharedPreferences), la visualización del indicador de riesgo mediante el componente Risk Gauge (diseñado bajo la heurística de usabilidad Nielsen H6 para reflejar márgenes empíricos de incertidumbre), la navegación fluida (LiquidGlassNavBar, AppDrawer, TierAvatar), la interacción conversacional con el Tutor IA, y la gestión de estado reactivo mediante Provider (ChangeNotifierProvider), vinculando ViewModels especializados. 
+En el Nivel 2 (Nivel de Aplicación y Motor Analítico), se integra el backend en Python 3.11 utilizando el framework asíncrono FastAPI sobre el servidor ASGI Uvicorn. Expone una API REST modular que gestiona la autenticación institucional con Moodle (/api/auth), la consulta de asignaturas y analítica de cursos (/api/estudiantes), la inferencia predictiva directa (/api/predict), la asistencia pedagógica inteligente (/api/tutor) y el registro de autodiagnósticos (/api/diagnostico-revision). Integra un pipeline de Machine Learning (Scikit-Learn) que normaliza los datos con StandardScaler, procesa un vector de 7 características conductuales predictoras extraídas de Moodle e infiere la probabilidad de rezago académico mediante un clasificador RandomForestClassifier. El motor clasifica el riesgo en tres niveles (Bajo, Moderado y Crítico), estima el margen de error H6, genera explicabilidad de caja negra (XAI) mediante valores SHAP (TreeExplainer) que desglosan factores de riesgo y protectores, y ejecuta la lógica de Gamificación (6 rangos académicos de Novato a Erudito y XP acumulativo en 14 semanas) junto con la lógica de Metacognición para la autorregulación estudiantil.
+En el Nivel 3 (Nivel de Integración y Persistencia), el sistema se conecta bidireccionalmente con el LMS Moodle Cloud a través de Web Services REST oficiales (moodle_mobile_app sobre webservice/rest/server.php) para extraer calificaciones, tareas vencidas/pendientes, asistencia y telemetría de actividad. Asimismo, se conecta con la nube de Google Gemini AI (LLM Cloud) para dotar de razonamiento socrático y estrategias metacognitivas al Chatbot Tutor. Adicionalmente, almacena y sincroniza la información operacional en una base de datos local SQLite configurada con transacciones ACID, claves foráneas activas y modo WAL (Write-Ahead Logging), garantizando lecturas/escrituras concurrentes no bloqueantes y persistencia estructurada a través de 5 tablas relacionales (estudiantes, métricas, predicciones, historial_accesos y revisiones_diagnostico).
+ Fig 1. Arquitectura general del sistema  
+Para el diseño del backend se implementó una arquitectura de software multicapa basada en el modelo de componentes C4, desacoplada en tres capas internas asíncronas sobre el framework FastAPI y comunicada con el cliente móvil y servicios en la nube mediante el protocolo HTTPS en formato JSON (Fig. 2).
+En la Capa de Red y Controladores REST, el servidor ASGI Uvicorn canaliza las peticiones entrantes a través de un enrutador principal (main.py) con soporte para políticas CORS y documentación OpenAPI. Esta capa expone endpoints modulares para la autenticación institucional (/api/auth), la consulta de asignaturas y monitoreo analítico del riesgo (/api/estudiantes), la ejecución de diagnósticos de inferencia directa (/api/predict) y la interacción conversacional con el tutor pedagógico (/api/tutor/chat), integrando de forma nativa el motor de gamificación (estructurado en 6 rangos de progresión y puntos de experiencia semanal) junto con el módulo de registro de autodiagnósticos metacognitivos.
+En la Capa de Servicios y Lógica de Negocio, se orquestan los flujos computacionales y analíticos del sistema. El servicio de integración con Moodle (moodle_service.py) consume los Web Services oficiales de MoodleCloud (server.php) para extraer calificaciones, estados de entrega y telemetría de acceso, consolidando en tiempo real un vector estandarizado de 7 características predictoras. Este vector es procesado por el motor analítico (ml_service.py) mediante Scikit-Learn, el cual normaliza los datos (StandardScaler), infiere la probabilidad de rezago mediante un ensamble supervisado Random Forest, clasifica el riesgo en tres niveles bajo intervalos de incertidumbre Nielsen H6 (Bajo, Moderado y Crítico) y genera atribuciones de explicabilidad algorítmica (SHAP/XAI). Paralelamente, el backend se conecta con la API de Google Gemini en la nube para proporcionar andamiaje pedagógico conversacional adaptativo, mientras que un servicio intermedio (data_service.py) gestiona el adaptador de perfiles y el almacenamiento en caché.
+En la Capa de Persistencia y Modelos, se asegura la tipificación estricta, la validación de contratos y la operabilidad del sistema. Las estructuras de datos se validan rigurosamente mediante esquemas de Pydantic v2 (models.py), al tiempo que los artefactos binarios del modelo supervisado y del escalador numérico se mantienen serializados de forma inmutable en el directorio de modelos analíticos (ml_models). La información operacional se gestiona a través de una base de datos local SQLite (rumbo.db) configurada en modo WAL (Write-Ahead Logging), conformada por 5 tablas estructuradas (estudiantes, metricas, predicciones, historial_accesos y revisiones_diagnostico), garantizando lecturas y escrituras concurrentes de alto rendimiento y resiliencia offline ante fallos de conectividad con el aula virtual.
+
+
+  
+   Fig 2. Arquitectura multicapa del servicio backend
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+          Fig 3. Modelo entidad-relación de la base de datos  
+. 
+   5. Proceso de desarrollo de software
+      1. Desarrollo del frontend
+
+
+Enfoque Arquitectónico MVVM y Gestión de Estado Reactivo
+
+
+El desarrollo del frontend móvil se llevó a cabo utilizando el framework Flutter (lenguaje Dart), adoptando el patrón arquitectónico Model-View-ViewModel (MVVM) para garantizar un desacoplamiento estricto entre la interfaz de usuario, la lógica de presentación y la capa de acceso a datos.
+
+
+La reactividad y la inyección de dependencias se estructuraron en el punto de entrada de la aplicación (RumboBootstrap en main.dart) mediante el gestor de estado Provider, empleando un contenedor MultiProvider que orquesta de forma desacoplada los seis ViewModels observables (ChangeNotifier) del sistema:
+
+
+* AuthViewModel: Administra el ciclo de vida de la sesión del estudiante, validación de credenciales institucionales y persistencia del token de acceso.
+
+
+* CoursesViewModel: Gestiona el listado de asignaturas matriculadas, el cálculo del progreso académico y la sincronización periódica de métricas con el backend.
+* RiesgoViewModel: Controla el estado del análisis predictivo de cada asignatura, el procesamiento de las probabilidades de rezago y los factores de impacto explicativo (XAI).
+
+
+* TutorViewModel: Maneja el flujo conversacional del asistente pedagógico, almacenando el historial de mensajes, estados de escritura (typing indicators) y retroalimentación cognitiva.
+
+
+* MetacognitiveViewModel: Centraliza el registro de autodiagnósticos de estudio, horas dedicadas y nivel de dificultad percibida por el estudiante.
+
+
+* ThemeViewModel: Controla la alternancia dinámica entre el modo claro y el modo oscuro (AppTheme), persistiendo la preferencia del usuario en el almacenamiento local del dispositivo mediante SharedPreferences.
+
+
+
+
+Estructura Modular del Proyecto
+
+
+El código fuente de la aplicación móvil se organizó de manera modular dentro del directorio lib/, agrupando las responsabilidades de acuerdo con los estándares de la arquitectura limpia:
+
+
+* core/: Centraliza las directrices transversales del sistema. Define los tokens visuales de diseño en core/theme/app_theme.dart (paleta tipográfica, esquemas cromáticos accesibles para modo claro y oscuro, estilos de botones y sombras) y las rutas base y parámetros de red en core/constants/api_constants.dart.
+
+
+* data/: Alberga la capa de transporte e integración de datos.
+   * models/: Clases DTO inmutables con serialización bidireccional JSON (Student, Course, RiskDetailModel, ChatMessageModel, GamificationTier).
+
+
+   * services/: Implementación del cliente de comunicación en api_service.dart, responsable de realizar peticiones HTTP asíncronas hacia el backend FastAPI, incorporar temporizadores de desconexión (timeouts) y desplegar un mecanismo de degradación elegante (offline demo fallback) para garantizar la disponibilidad operativa ante interrupciones de conectividad.
+
+
+* viewmodels/: Contiene la lógica de negocio y presentación de cada módulo, aislando a las vistas de la manipulación directa de estructuras de red o almacenamiento.
+
+
+* views/: Agrupa la presentación gráfica dividida en pantallas (screens/) y componentes reutilizables (widgets/).
+
+
+Implementación de Vistas y Flujos de Usuario        
+
+
+La experiencia de navegación móvil se implementó mediante un shell principal (MainNavigationScreen) que gobierna el enrutamiento reactivo hacia las cuatro áreas funcionales de la aplicación a través de la barra flotante LiquidGlassNavBar:
+
+
+* Pantalla de Autenticación (LoginScreen): Implementa el formulario de acceso institucional con validación de entradas en tiempo real, integración con el servicio de autenticación Moodle WS, manejo de estados de carga con microanimaciones e inicio de sesión resiliente en modo demostración.
+
+
+* Panel de Asignaturas y Rendimiento (CoursesScreen): Renderiza la cuadrícula interactiva de cursos en los que el estudiante se encuentra inscrito. Cada asignatura se visualiza mediante tarjetas dinámicas (CourseCard) que exponen un semáforo de riesgo tricolor en tiempo real (Bajo, Moderado y Crítico), porcentaje de completitud y soporte para actualización por deslizamiento vertical (pull-to-refresh).
+
+
+* Diagnóstico y Visualización del Riesgo (RiskScreen y FactorsScreen):
+
+
+   * RiskScreen: Presenta el diagnóstico detallado de la probabilidad de rezago académico para una asignatura seleccionada. Incorpora el componente visual Risk Gauge (tacómetro semicircular animado) que ilustra no solo la probabilidad puntual de riesgo, sino también el intervalo de incertidumbre probabilístico, fundamentado en la Heurística H6 de Usabilidad de Nielsen (reconocimiento antes que recuerdo y visibilidad del estado del sistema).
+
+
+   * FactorsScreen: Expone el desglose analítico de explicabilidad algorítmica (XAI) derivado de los valores SHAP del modelo predictivo, dividiendo las causas en factores de protección (asistencia regular, entregas a tiempo) y factores de riesgo crítico (inactividad prolongada, tendencia descendente de notas).
+
+
+* Tutor Inteligente de Acompañamiento Pedagógico (TutorScreen): Interfaz de mensajería asíncrona concebida para la orientación y autorregulación del aprendizaje. Facilita la interacción bidireccional con el modelo de lenguaje generativo (Google Gemini a través del backend), soportando respuestas contextualizadas según el riesgo del curso, sugerencias rápidas de estudio (quick prompts) y retroalimentación mediante andamiaje cognitivo.
+
+
+* Entorno de Gamificación y Progresión (GamificationScreen): Módulo de motivación conductual estructurado a lo largo de las 14 semanas del periodo académico. Incorpora un sistema de 6 rangos evolutivos (Novato, Aprendiz, Competente, Avanzado, Maestro y Erudito), visualización de puntos de experiencia (XP), cálculo de rachas de acceso continuo y misiones semanales desbloqueables.
+
+
+* Módulo de Metacognición y Autorregulación (MetacognitiveScreen): Espacio de reflexión pedagógica donde el estudiante evalúa de manera formativa su propio proceso formativo. Permite registrar las horas semanales invertidas de estudio, contrastarlas con el nivel de dificultad percibida y mantener una bitácora histórica de compromisos para fomentar el aprendizaje autónomo.
+
+
+Componentes de UI Especializados y Principios de  Usabilidad
+
+
+Para enriquecer la usabilidad y garantizar una estética moderna y profesional, se desarrollaron componentes gráficos desacoplados:
+
+
+* RiskGauge: Tacómetro vectorial diseñado mediante CustomPainter, el cual renderiza arcos concéntricos con gradientes suaves y aguja amortiguada por curvas de animación Curves.easeOutCubic. Integra visualmente la banda de incertidumbre H6, evitando falsas certezas en el diagnóstico del estudiante.
+
+
+* LiquidGlassNavBar: Barra de navegación inferior con efecto de vidrio esmerilado (glassmorphism), construida con BackdropFilter y bordes translúcidos para maximizar el área visible de pantalla.
+
+
+* TierAvatar: Componente visual que adapta dinámicamente sus bordes, gemas cromáticas y halos luminosos según el rango de gamificación alcanzado por el usuario.
+
+
+* AppDrawer: Menú lateral que expone el resumen del perfil universitario, métricas globales de actividad académica, selector reactivo de tema visual (claro/oscuro) y cierre de sesión seguro.
+Capa de Servicios, Comunicación HTTP y Resiliencia Offline
+
+
+La comunicación cliente-servidor se gestiona a través de la clase ApiService, la cual encapsula las peticiones GET y POST utilizando la librería http de Dart:
+
+
+* Encabezados y Seguridad: Configuración homogénea de cabeceras HTTP (application/json) y transporte seguro sobre protocolo HTTPS.
+
+
+* Gestión de Excepciones y Timeouts: Toda solicitud se encuentra acotada por tiempos límite configurables (ApiConstants.timeout). Ante respuestas de error del servidor (códigos HTTP 4xx o 5xx), el servicio decodifica de forma estructurada los mensajes de error devueltos en el campo detail para informar al usuario de manera comprensible.
+
+
+* Estrategia de Tolerancia a Fallos (Offline Fallback): En caso de ausencia total de conectividad de red o indisponibilidad temporal del servidor, los métodos de consulta activan de forma automática conjuntos de datos estructurados de respaldo (getDemoCourses y getDemoRiskDetail). Esto previene el bloqueo de la interfaz y permite que el usuario continúe interactuando con las pantallas de análisis de riesgo, gamificación y metacognición en modo de evaluación continua.
+
+
+
+
+      2. Desarrollo del backend
+
+
+Enfoque Arquitectónico y Servidor Asíncrono (FastAPI & ASGI)
+
+
+El desarrollo del backend se fundamentó en una arquitectura de software multicapa desacoplada, implementada en el lenguaje de programación Python utilizando el framework de alto rendimiento FastAPI sobre el servidor ASGI Uvicorn. Esta elección tecnológica permite una gestión nativa de concurrencia mediante programación asíncrona (async/await), optimizando los tiempos de respuesta en operaciones intensivas de entrada/salida (I/O-bound), tales como las consultas de red al LMS institucional y las operaciones de lectura/escritura en base de datos.
+
+
+El punto neurálgico del sistema se ubica en main.py
+, donde se implementan los siguientes aspectos de configuración transversal:
+* Gestión del Ciclo de Vida (Lifespan Events): Al iniciar el servidor, se ejecutan rutinas de precarga de los artefactos de Machine Learning en memoria y se verifica la inicialización de las tablas de la base de datos relacional, minimizando la latencia en las primeras peticiones de los usuarios.
+
+
+* Seguridad y Políticas CORS: Se define un middleware restrictivo (CORSMiddleware) que parametriza los orígenes permitidos, cabeceras seguras y credenciales para admitir el tráfico originado desde dispositivos móviles físicos y emuladores locales de Flutter.
+
+
+* Documentación Interactiva Automática: El backend compila automáticamente las especificaciones de la API bajo el estándar OpenAPI v3, exponiendo interfaces de prueba en tiempo real en los endpoints /docs (Swagger UI) y /redoc.
+
+
+Capa de Red y Controladores REST (Rutas y Endpoints)
+
+
+El tráfico de peticiones se segmenta de forma modular a través de cuatro enrutadores especializados (APIRouter), asegurando el principio de responsabilidad única:
+
+
+* Autenticación Institucional (auth.py): Expone el endpoint /api/auth/login. Procesa las credenciales estudiantiles (código universitario y contraseña), delega la validación hacia el servicio de Moodle y emite una respuesta estructurada con la información del perfil del estudiante y el token de sesión necesario para autorizar las solicitudes subsecuentes.
+
+
+* Gestión de Asignaturas, Gamificación y Metacognición (cursos.py): Constituye el controlador más extenso y articula tres áreas críticas del sistema:
+
+
+   * Monitoreo de Asignaturas: Expone /api/estudiantes/{id}/cursos, retornando la nómina de materias inscritas con el estado del semáforo de riesgo procesado en tiempo real.
+
+
+   * Diagnóstico Detallado de Riesgo: Mediante /api/estudiantes/{id}/cursos/{c}/riesgo, provee el diagnóstico pormenorizado que alimenta el tacómetro Risk Gauge (probabilidad porcentual, intervalos de incertidumbre H6 y factores explicativos SHAP).
+
+
+   * Motor de Gamificación: Evalúa la telemetría acumulada del alumno para determinar su progresión a través de 6 rangos evolutivos (Novato, Aprendiz, Competente, Avanzado, Maestro y Erudito), calculando puntos de experiencia (XP) calibrados para 14 semanas académicas y controlando las rachas de acceso continuo.
+
+
+   * Registro Metacognitivo: Habilita los endpoints /api/diagnostico-revision e /api/historial-revisiones para persistir y auditar las evaluaciones reflexivas de horas de estudio y autopercepción de dificultad.
+
+
+* Inferencia Directa de Riesgo (predict.py): Define el endpoint /api/predict. Permite someter un vector de características arbitrario al motor de Machine Learning, facilitando escenarios de simulación y pruebas diagnósticas independientes de la base de datos de Moodle.
+
+
+* Tutor Inteligente de Acompañamiento (tutor.py): Administra el endpoint conversacional /api/tutor/chat. Recibe el mensaje del estudiante junto con el identificador del curso y su nivel de riesgo actual, inyectando este contexto en el prompt del modelo de lenguaje para emitir respuestas orientadas a la autorregulación académica.
+
+
+Capa de Servicios y Lógica de Negocio
+
+
+En esta capa reside la inteligencia operativa del sistema, dividida en servicios especializados:
+
+
+1. Integración con el LMS y Extracción de Métricas (moodle_service.py)
+
+
+Encapsula la interacción HTTP contra la API oficial de MoodleCloud (webservice/rest/server.php). Emplea funciones del núcleo de servicios móviles de Moodle (core_enrol_get_users_courses, gradereport_user_get_grade_items, mod_assign_get_assignments) para consolidar en tiempo real el vector exacto de 7 variables predictoras:
+
+
+1. dias_inactividad: Días transcurridos desde la última interacción registrada en el aula virtual.
+2. promedio_calificaciones: Calificación media obtenida en las evaluaciones calificadas a la fecha.
+3. slope_evaluaciones: Pendiente de la regresión lineal sobre las calificaciones consecutivas, indicando la tendencia de rendimiento (ascendente, constante o descendente).
+4. tareas_retrasadas_ratio: Proporción de tareas académicas entregadas fuera de la fecha límite establecida.
+5. quizzes_completados_ratio: Tasa de cuestionarios evaluativos efectivamente completados respecto al total programado.
+6. asistencia_ratio: Porcentaje de asistencia efectiva registrada en el módulo correspondiente.
+7. participacion_semanal: Frecuencia media de interacciones semanales con recursos educativos digitales.
+
+
+2. Pipeline de Machine Learning y Explicabilidad Algorítmica (ml_service.py)
+
+
+Orquesta el flujo analítico utilizando la biblioteca Scikit-Learn:
+
+
+* Estandarización Numérica: Aplica el transformador StandardScaler previamente ajustado (scaler.joblib) para escalar las características al espacio dimensional esperado por el modelo.
+
+
+* Inferencia Supervisada: Ejecuta el clasificador de ensamble Random Forest (model.joblib), calculando la probabilidad posterior de pertenencia a la clase de rezago académico.
+
+
+* Bandas Heurísticas H6: Clasifica el riesgo en tres categorías probabilísticas (Bajo: 0–35%, Moderado: 36–65%, Crítico: 66–100%) y genera un margen dinámico de incertidumbre conforme a la Heurística de Nielsen H6 (ej. 78% ± 6%).
+
+
+* Explicabilidad con SHAP (XAI): A través de un aproximador basado en TreeExplainer, calcula las contribuciones marginales de cada variable al diagnóstico final, traduciendo valores matemáticos complejos en factores explicables de protección y riesgo que el estudiante puede comprender de forma intuitiva.
+
+
+3. Agente Generativo y Scaffolding Pedagógico (tutor.py & Gemini API)
+
+
+Conecta asíncronamente con la API de Google Gemini (gemini-1.5-flash/gemini-pro). Utiliza una plantilla de sistema (system prompt) diseñada con técnicas de andamiaje pedagógico (scaffolding), orientando a la inteligencia artificial para que no entregue soluciones directas de tareas, sino que guíe al estudiante mediante preguntas socráticas, planes de priorización temporal y estrategias de autorregulación del aprendizaje. En caso de fallas de conexión externa, el servicio conmuta automáticamente a un motor de respuestas basadas en reglas.
+
+
+4. Adaptador de Perfiles y Almacenamiento en Caché (data_service.py)
+
+
+Coordina el intercambio entre las peticiones de los controladores y la base de datos local, gestionando mecanismos de almacenamiento en caché para mitigar sobrecargas en las llamadas a la API de Moodle y proveyendo datos operativos estructurados en escenarios de prueba y modo demostración.
+
+
+Capa de Persistencia, Modelado de Datos y Resiliencia (SQLite WAL y Pydantic v2)
+
+
+Validación y Contratos de Datos (models.py)
+
+
+Toda entrada y salida del backend se modela rígidamente utilizando Pydantic v2, garantizando tipado estático estricto, sanitización de entradas, conversión de tipos en tiempo de ejecución y serialización homogénea en formato JSON mediante DTOs inmutables (LoginRequest, LoginResponse, CursoResumen, RiskDetailResponse, DiagnosticoRevisionRequest, TutorChatResponse).
+
+
+Base de Datos Relacional Local (database.py y rumbo.db)
+
+
+La persistencia local se gestiona mediante el motor relacional SQLite, optimizado para entornos de alta concurrencia mediante las siguientes directivas de conexión:
+
+
+* Write-Ahead Logging (PRAGMA journal_mode = WAL;): Permite que las operaciones de lectura y escritura se ejecuten de manera simultánea sin bloqueos de contención, incrementando significativamente la velocidad de procesamiento.
+
+
+* Integridad Referencial (PRAGMA foreign_keys = ON;): Asegura la consistencia estructural entre las entidades vinculadas.
+
+
+El esquema relacional se organiza en 5 tablas operacionales:
+
+
+1. estudiantes: Almacena el perfil universitario, código, nombre, correo institucional y token de autenticación.
+
+
+2. metricas: Guarda los vectores históricos de telemetría extraídos de Moodle para cada estudiante y asignatura.
+
+
+3. predicciones: Registra los resultados del motor analítico, incluyendo el porcentaje de riesgo, nivel categórico, intervalos de confianza H6 y los factores de explicabilidad SHAP serializados.
+
+
+4. historial_accesos: Registra los accesos diarios de los alumnos para el cálculo de rachas continuas dentro del sistema de gamificación.
+
+
+5. revisiones_diagnostico: Almacena las evaluaciones metacognitivas reportadas por los estudiantes (horas reales dedicadas, dificultad percibida y compromisos académicos).
+
+
+Serialización Inmutable de Artefactos (ml_models/)
+
+
+Los componentes entrenados del pipeline de datos se conservan en formato binario mediante la biblioteca joblib en el directorio ml_models/:
+
+
+* model.joblib: Parámetros internos, hiperparámetros y estructura de árboles de decisión del clasificador Random Forest.
+
+
+* scaler.joblib: Medias y desviaciones estándar calculadas durante el entrenamiento para la normalización numérica.
+
+
+* features.joblib: Lista canónica de los 7 nombres de variables predictoras en el orden estricto requerido por el modelo.
+
+
+
+
+
+
+   6. As
+   7. Asa
+   8. As
+   9. As
+   10. A
+   11. S
+   12. e
+
+
+
+
+                
+
+
+  
+
+
+
+
+
+
+
+
+3. Resultados
+
+
+4. Conclusiones
+________________
+
+
+Referencias
+[1]        J. Garzón, D. Burgos, Kinshuk, and A. Tlili, “Mobile learning significantly enhances student learning gains: A meta-analysis and research synthesis,” Comput. Educ., vol. 238, p. 105415, Dec. 2025, doi: 10.1016/j.compedu.2025.105415. 
+[2]        K. I. Vorobyeva, S. Belous, N. V. Savchenko, L. M. Smirnova, S. A. Nikitina, and S. P. Zhdanov, “Personalized learning through AI: Pedagogical approaches and critical insights,” Contemp. Educ. Technol., vol. 17, no. 2, p. ep574, Apr. 2025, doi: 10.30935/cedtech/16108. 
+[3]        N. E. El Fezazi, S. El Miloud, I. Oumaira, and M. Daoudi, “Adaptive M-Learning Content on the Moodle Platform Using M-Learner Modeling Approach, Ontologies, and Machine Learning Techniques,” Educ. Process Int. J., vol. 16, no. 1, 2025, doi: 10.22521/edupij.2025.16.218. 
+[4]        A. Hidayat et al., “Predicting Student Academic Success Using Machine Learning Models: A Learning Analytics Approach in Higher Education,” Daengku J. Humanit. Soc. Sci. Innov., vol. 6, no. 1, pp. 120–131, Feb. 2026, doi: 10.35877/454RI.daengku4881. 
+[5]        E. Ahmed, “Student Performance Prediction Using Machine Learning Algorithms,” Appl. Comput. Intell. Soft Comput., vol. 2024, no. 1, p. 4067721, Jan. 2024, doi: 10.1155/2024/4067721. 
+[6]        D. Pratama, E. M. S. S. Ciptaningsih, R. Ramadiani, A. Fawaid, W. Firdaus, and B. Sudarsono, “Artificial Intelligence–Driven Learning Analytics for Enhancing Student Engagement and Academic Performance in Digital Learning Environments,” Daengku J. Humanit. Soc. Sci. Innov., vol. 6, no. 2, pp. 162–178, Apr. 2026, doi: 10.35877/454RI.daengku4835. 
+[7]        Y. Cui, F. Chen, and A. Shiri, “Scale up predictive models for early detection of at-risk students: a feasibility study,” Inf. Learn. Sci., vol. 121, no. 3/4, pp. 97–116, Feb. 2020, doi: 10.1108/ILS-05-2019-0041. 
+ | Page
+Facultad de Ingeniería de Sistemas e Informática

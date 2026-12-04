@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <script src="https://cdn.jsdelivr.net/npm/mermaid@10/dist/mermaid.min.js"></script>
+  <style>
+    body {
+      margin: 0;
+      padding: 40px;
+      background-color: #ffffff;
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+    }
+    #container {
+      background: #ffffff;
+      padding: 20px;
+    }
+  </style>
+</head>
+<body>
+  <div id="container">
+    <div id="diagram" class="mermaid">
+erDiagram
+    estudiantes ||--o{ cursos : "1 : N"
+    estudiantes ||--o{ metricas : "1 : N"
+    estudiantes ||--o{ predicciones : "1 : N"
+    estudiantes ||--o{ historial_accesos : "1 : N"
+    estudiantes ||--o{ revisiones_diagnostico : "1 : N"
+
+    cursos ||--o{ metricas : "1 : N"
+    cursos ||--o{ predicciones : "1 : N"
+    cursos ||--o{ historial_accesos : "1 : N"
+    cursos ||--o{ revisiones_diagnostico : "1 : N"
+
+    estudiantes {
+        TEXT id_estudiante PK
+        TEXT username UK
+        TEXT nombre
+        TEXT correo
+        TEXT carrera
+        TEXT ciclo
+        TEXT token_moodle
+        INTEGER moodle_userid
+        TIMESTAMP last_login
+    }
+
+    cursos {
+        TEXT id_curso PK
+        TEXT id_estudiante PK_FK
+        INTEGER moodle_id
+        TEXT nombre
+        TEXT codigo
+        TEXT docente
+        INTEGER creditos
+        TEXT fecha_estimacion
+    }
+
+    metricas {
+        INTEGER id PK
+        TEXT id_curso FK
+        TEXT id_estudiante FK
+        INTEGER dias_inactividad
+        INTEGER tareas_totales
+        INTEGER tareas_pendientes
+        REAL promedio_quizzes
+        INTEGER accesos_esta_semana
+        REAL promedio_historico
+        REAL tendencia_calificaciones
+        REAL margen_entrega_horas
+        REAL asistencia_formal
+        REAL asistencia_virtual
+        TEXT fecha_corte
+    }
+
+    predicciones {
+        INTEGER id PK
+        TEXT id_curso FK
+        TEXT id_estudiante FK
+        REAL probabilidad
+        INTEGER porcentaje
+        TEXT nivel_riesgo
+        INTEGER rango_min
+        INTEGER rango_max
+        TEXT alerta_titulo
+        TEXT alerta_mensaje
+        TEXT accion_recomendada
+        TEXT paso_titulo
+        TEXT paso_subtitulo
+        TEXT paso_tipo
+        INTEGER is_sin_estimacion
+        TEXT factores_json
+        TIMESTAMP updated_at
+    }
+
+    historial_accesos {
+        INTEGER id PK
+        TEXT id_estudiante FK
+        TEXT id_curso FK
+        INTEGER timestamp
+    }
+
+    revisiones_diagnostico {
+        INTEGER id PK
+        TEXT id_estudiante FK
+        TEXT id_curso FK
+        TEXT semana_lunes
+        TIMESTAMP created_at
+    }
+    </div>
+  </div>
+  <script>
+    mermaid.initialize({
+      startOnLoad: true,
+      theme: 'default',
+      er: {
+        useMaxWidth: false
+      }
+    });
+  </script>
+</body>
+</html>

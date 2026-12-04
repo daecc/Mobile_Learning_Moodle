@@ -21,6 +21,7 @@ class ApiConstants {
   static const String coursesEndpoint = '/api/estudiantes';
   static const String predictEndpoint = '/api/predict';
   static const String tutorEndpoint = '/api/tutor/chat';
+  static const String examenesEndpoint = '/api/examenes';
 
   static const Duration timeout = Duration(seconds: 45);
 }
