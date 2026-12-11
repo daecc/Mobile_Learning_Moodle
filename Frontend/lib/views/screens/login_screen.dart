@@ -15,8 +15,8 @@ class LoginScreen extends StatefulWidget {
 }
 
 class _LoginScreenState extends State<LoginScreen> {
-  final _codigoController = TextEditingController(text: 'guillermo1234');
-  final _passwordController = TextEditingController(text: 'Base22SW42');
+  final _codigoController = TextEditingController();
+  final _passwordController = TextEditingController();
   bool _obscurePassword = true;
 
   @override
@@ -24,13 +24,6 @@ class _LoginScreenState extends State<LoginScreen> {
     _codigoController.dispose();
     _passwordController.dispose();
     super.dispose();
-  }
-
-  void _seleccionarCuenta(String usuario, String password) {
-    setState(() {
-      _codigoController.text = usuario;
-      _passwordController.text = password;
-    });
   }
 
   Future<void> _ingresar() async {
@@ -317,7 +310,7 @@ class _LoginScreenState extends State<LoginScreen> {
                           style: TextStyle(color: AppColors.textPrimaryOf(context)),
                           decoration: const InputDecoration(
                             labelText: 'Usuario Moodle',
-                            hintText: 'ej. guillermo1234',
+                            hintText: 'Ingresa tu usuario de Moodle',
                             prefixIcon: Icon(Icons.person_outline_rounded, color: AppColors.brand),
                           ),
                         ),
@@ -363,49 +356,6 @@ class _LoginScreenState extends State<LoginScreen> {
                       ],
                     ),
                   ),
-
-                  const SizedBox(height: 22),
-
-                  // Acceso rápido para presentación / pruebas
-                  Text(
-                    'Cuentas registradas para la sustentación:',
-                    textAlign: TextAlign.center,
-                    style: TextStyle(
-                      fontSize: 12,
-                      fontWeight: FontWeight.w600,
-                      color: AppColors.textMutedOf(context),
-                    ),
-                  ),
-                  const SizedBox(height: 10),
-
-                  Wrap(
-                    alignment: WrapAlignment.center,
-                    spacing: 8,
-                    runSpacing: 8,
-                    children: [
-                      ActionChip(
-                        avatar: const Icon(Icons.school_outlined, size: 16, color: AppColors.brand),
-                        label: const Text('Guillermo (3 cursos)'),
-                        backgroundColor: AppColors.surfaceOf(context),
-                        side: BorderSide(color: AppColors.borderOf(context)),
-                        onPressed: () => _seleccionarCuenta('guillermo1234', 'Base22SW42'),
-                      ),
-                      ActionChip(
-                        avatar: const Icon(Icons.person_outline, size: 16, color: AppColors.brand),
-                        label: const Text('Joseph (2 cursos)'),
-                        backgroundColor: AppColors.surfaceOf(context),
-                        side: BorderSide(color: AppColors.borderOf(context)),
-                        onPressed: () => _seleccionarCuenta('josephr.c27', 'Base22SW41'),
-                      ),
-                      ActionChip(
-                        avatar: const Icon(Icons.bolt_outlined, size: 16, color: AppColors.riskMedium),
-                        label: const Text('Modo Demo'),
-                        backgroundColor: AppColors.surfaceOf(context),
-                        side: BorderSide(color: AppColors.borderOf(context)),
-                        onPressed: () => _seleccionarCuenta('DEMO', 'demo123'),
-                      ),
-                    ],
-                      ),
                     ],
                   ),
                 ),
