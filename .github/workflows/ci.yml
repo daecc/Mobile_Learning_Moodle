@@ -2,7 +2,7 @@ name: CI/CD Rumbo Mobile & Backend
 
 on:
   push:
-    branches: [main, David, dev]
+    branches: [main, David, dev, RenzoL]
   pull_request:
     branches: [main]
 
