@@ -97,3 +97,35 @@ jobs:
           name: rumbo-app-release-apk
           path: Frontend/build/app/outputs/flutter-apk/app-release.apk
           retention-days: 30
+          
+  integration-tests:
+    name: Pruebas de Integración (ChromeDriver)
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: Frontend
+    steps:
+      - name: Checkout repositorio
+        uses: actions/checkout@v4
+
+      - name: Configurar Flutter SDK (3.47.6)
+        uses: subosito/flutter-action@v2
+        with:
+          flutter-version: '3.47.6'
+          channel: 'stable'
+          cache: true
+
+      - name: Instalar dependencias Flutter
+        run: flutter pub get
+
+      - name: Iniciar ChromeDriver y ejecutar pruebas de integración
+        run: |
+          chromedriver --port=4444 &
+          sleep 2
+          flutter drive \
+            --driver=test_driver/integration_test.dart \
+            --target=integration_test/app_test.dart \
+            -d chrome \
+            --browser-name=chrome \
+            --headless \
+            --dart-define=RUMBO_API_URL=https://mobile-learning-moodle-9u02.onrender.com
